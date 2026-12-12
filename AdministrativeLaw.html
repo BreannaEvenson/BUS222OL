@@ -26,15 +26,17 @@ document.getElementById('print').addEventListener('click',()=>window.print());pr
 </script>
 <script>
 (function () {
-    if (window.parent === window) return;
-
-    const content = document.querySelector("main.page");
     let lastHeight = 0;
 
     function resizeIframe() {
+        const body = document.body;
+        const styles = getComputedStyle(body);
+
         const height = Math.ceil(
-            content.getBoundingClientRect().bottom + window.scrollY
-        ) + 10;
+            body.getBoundingClientRect().height +
+            parseFloat(styles.marginTop || 0) +
+            parseFloat(styles.marginBottom || 0)
+        ) + 20;
 
         if (height === lastHeight) return;
         lastHeight = height;
@@ -49,7 +51,7 @@ document.getElementById('print').addEventListener('click',()=>window.print());pr
     window.addEventListener("resize", resizeIframe);
 
     const observer = new ResizeObserver(resizeIframe);
-    observer.observe(content);
+    observer.observe(document.body);
 
     resizeIframe();
 })();

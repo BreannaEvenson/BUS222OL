@@ -33,4 +33,35 @@ let active=0;const states=quizzes.map(()=>({i:0,chosen:null,score:0,done:false})
 function drawQuiz(n){const host=document.querySelector(`[data-quiz="${n}"]`),s=states[n],qs=quizzes[n];if(s.done){host.innerHTML=`<div class="activity-top"><h3>Knowledge Check Complete</h3><span class="progress">${s.score} of ${qs.length} correct</span></div><div class="activity-body"><p class="prompt">You've completed this section's practice questions.</p><p>Review any concepts you want to revisit, or continue to the next section.</p><button class="next" data-restart="${n}">Try again ↻</button></div>`;return}const item=qs[s.i];host.innerHTML=`<div class="activity-top"><h3>Check Your Understanding</h3><span class="progress">Question ${s.i+1} of ${qs.length}</span></div><div class="activity-body"><p class="prompt">${item.q}</p><div class="options">${item.a.map((x,j)=>`<button class="choice ${s.chosen!==null?(j===item.c?'correct':(j===s.chosen?'wrong':'')):''}" data-choice="${j}" ${s.chosen!==null?'disabled':''}>${x}</button>`).join('')}</div>${s.chosen!==null?`<div class="feedback show" role="status"><strong>${s.chosen===item.c?'✓ Correct!':'Not quite — take a look.'}</strong><div>${item.why}</div></div><button class="next" data-advance="${n}">${s.i===qs.length-1?'Finish check':'Next question →'}</button>`:''}<div class="meter"><div style="width:${(s.i+(s.chosen!==null?1:0))/qs.length*100}%"></div></div></div>`}
 function activate(n){active=Math.max(0,Math.min(4,n));document.querySelectorAll('.tab').forEach((t,i)=>{t.setAttribute('aria-selected',String(i===active))});document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===active));document.querySelector('#chapterCount').textContent=`Section ${active+1} of 5`;document.querySelector('#prev').disabled=active===0;document.querySelector('#nextSection').textContent=active===4?'Back to beginning ↻':'Next section →';window.scrollTo({top:document.querySelector('.tabs').getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'});}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.matches('[data-tab]'))activate(Number(t.dataset.tab));if(t.matches('[data-choice]')){const s=states[active];if(s.chosen===null){s.chosen=Number(t.dataset.choice);if(s.chosen===quizzes[active][s.i].c)s.score++;drawQuiz(active)}}if(t.matches('[data-advance]')){const n=Number(t.dataset.advance),s=states[n];if(s.i===quizzes[n].length-1){s.done=true}else{s.i++;s.chosen=null}drawQuiz(n)}if(t.matches('[data-restart]')){const n=Number(t.dataset.restart);states[n]={i:0,chosen:null,score:0,done:false};drawQuiz(n)}});document.querySelector('#prev').addEventListener('click',()=>activate(active-1));document.querySelector('#nextSection').addEventListener('click',()=>activate(active===4?0:active+1));quizzes.forEach((_,i)=>drawQuiz(i));activate(0);
-</script></body></html>
+</script>
+<script>
+(function () {
+    if (window.parent === window) return;
+
+    const content = document.querySelector("main.page");
+    let lastHeight = 0;
+
+    function resizeIframe() {
+        const height = Math.ceil(
+            content.getBoundingClientRect().bottom + window.scrollY
+        ) + 10;
+
+        if (height === lastHeight) return;
+        lastHeight = height;
+
+        window.parent.postMessage({
+            subject: "lti.frameResize",
+            height: height
+        }, "*");
+    }
+
+    window.addEventListener("load", resizeIframe);
+    window.addEventListener("resize", resizeIframe);
+
+    const observer = new ResizeObserver(resizeIframe);
+    observer.observe(content);
+
+    resizeIframe();
+})();
+</script>
+</body></html>

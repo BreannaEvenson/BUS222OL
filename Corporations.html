@@ -26,4 +26,35 @@ const questions=[
 {q:'A director hides a personal financial interest in a supplier contract. Which duty raises the clearest concern?',a:['Duty of loyalty','Duty to issue dividends','Duty to go public'],correct:0,why:'Undisclosed conflicting personal interests raise a duty-of-loyalty issue.'}
 ];
 const quiz=document.getElementById('quiz');let answered={};function render(){quiz.innerHTML=questions.map((o,i)=>`<div class="question"><div class="qtext">${i+1}. ${o.q}</div><div class="answers">${o.a.map((v,j)=>`<button type="button" class="answer ${answered[i]!==undefined?(j===o.correct?'correct':(answered[i]===j?'wrong':'')):''}" ${answered[i]!==undefined?'disabled':''} data-q="${i}" data-a="${j}">${String.fromCharCode(65+j)}. ${v}</button>`).join('')}</div><div class="feedback ${answered[i]!==undefined?'show':''}" role="status">${answered[i]!==undefined?`<strong>${answered[i]===o.correct?'Correct!':'Not quite.'}</strong> ${o.why}`:''}</div></div>`).join('');document.getElementById('progress').textContent=`${Object.keys(answered).length} of ${questions.length} questions answered · ${Object.entries(answered).filter(([i,j])=>questions[+i].correct===j).length} correct`;quiz.querySelectorAll('.answer').forEach(b=>b.addEventListener('click',()=>{answered[+b.dataset.q]=+b.dataset.a;render()}))};document.getElementById('reset').addEventListener('click',()=>{answered={};render()});render();
-</script></body></html>
+</script>
+<script>
+(function () {
+    if (window.parent === window) return;
+
+    const content = document.querySelector("main.page");
+    let lastHeight = 0;
+
+    function resizeIframe() {
+        const height = Math.ceil(
+            content.getBoundingClientRect().bottom + window.scrollY
+        ) + 10;
+
+        if (height === lastHeight) return;
+        lastHeight = height;
+
+        window.parent.postMessage({
+            subject: "lti.frameResize",
+            height: height
+        }, "*");
+    }
+
+    window.addEventListener("load", resizeIframe);
+    window.addEventListener("resize", resizeIframe);
+
+    const observer = new ResizeObserver(resizeIframe);
+    observer.observe(content);
+
+    resizeIframe();
+})();
+</script>
+</body></html>

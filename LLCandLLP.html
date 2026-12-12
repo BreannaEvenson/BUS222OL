@@ -1039,19 +1039,20 @@ function showComplete(){
   )
 }
 renderQuiz();
- <script>
+</script>
+
+<script>
 (function () {
+    if (window.parent === window) return;
+
     let lastHeight = 0;
 
     function resizeIframe() {
-        const body = document.body;
-        const styles = getComputedStyle(body);
+        const content = document.querySelector("main");
 
         const height = Math.ceil(
-            body.getBoundingClientRect().height +
-            parseFloat(styles.marginTop || 0) +
-            parseFloat(styles.marginBottom || 0)
-        ) + 20;
+            content.getBoundingClientRect().bottom + window.scrollY
+        ) + 10;
 
         if (height === lastHeight) return;
         lastHeight = height;
@@ -1071,5 +1072,7 @@ renderQuiz();
     resizeIframe();
 })();
 </script>
- </body>
+
+</body>
 </html>
+

@@ -20,4 +20,35 @@ const scenarios=[{title:'Scenario A: A business without an agreement',story:'Mor
 const scenarioEl=document.getElementById('scenarios');scenarios.forEach((s,i)=>{let box=document.createElement('div');box.className='exercise';box.innerHTML=`<span class="step">Practice ${i+1}</span><h3>${s.title}</h3><p>${s.story}</p><strong>${s.prompt}</strong><div class="options">${s.options.map((o,j)=>`<button class="option" data-s="${i}" data-o="${j}">${o}</button>`).join('')}</div><div id="scenarioresult${i}" aria-live="polite"></div>`;scenarioEl.appendChild(box)});scenarioEl.addEventListener('click',e=>{let b=e.target.closest('button[data-s]');if(!b)return;let i=+b.dataset.s,j=+b.dataset.o,s=scenarios[i];document.querySelectorAll(`button[data-s="${i}"]`).forEach(x=>(x.classList.toggle('selected',x===b),x.classList.toggle('correct',x===b&&j===s.answer),x.classList.toggle('incorrect',x===b&&j!==s.answer)));document.getElementById('scenarioresult'+i).innerHTML=`<div class="scenarioresult ${j===s.answer?'correct':'incorrect'}"><strong>${j===s.answer?'Correct!':'Not quite.'}</strong> ${s.why}</div>`});
 const questions=[{q:'Which is NOT one of the five factors emphasized when choosing an entity?',a:['Capitalization','Personal preferences in logo design','Management and operations','Liability'],c:1,why:'The chapter emphasizes formation, liability, capitalization, taxation, and management/operations.'},{q:'Which statement best describes a sole proprietor’s liability?',a:['Liability is limited to the money initially invested.','Business debts may also be personal obligations.','Only employees are personally liable.','The government guarantees repayment of debts.'],c:1,why:'A sole proprietorship generally does not separate the owner’s personal assets from business obligations.'},{q:'Two people operate a for-profit business as co-owners without signing an agreement. Which is most accurate?',a:['No partnership can exist.','A general partnership may exist based on their conduct.','They automatically form a corporation.','They must be limited partners.'],c:1,why:'Conduct can support the existence of an implied general partnership.'},{q:'Under the chapter’s general partnership default rule, profits and losses are generally:',a:['Shared equally absent another agreement','Allocated only to the managing partner','Always proportional to working hours','Never distributed'],c:0,why:'The chapter describes equal sharing of profits and losses as the general partnership default.'},{q:'Who typically runs daily operations in a limited partnership?',a:['Limited partners exclusively','General partners','Outside creditors','The FTC'],c:1,why:'General partners manage the LP; limited partners usually serve as investors.'},{q:'Which statement best describes pass-through taxation for a partnership?',a:['All taxes are paid solely by the partnership as corporate income tax.','Business income generally passes through to partners for reporting and taxation.','Partners never have tax responsibilities.','Income is taxed only when the partnership dissolves.'],c:1,why:'Partners generally report partnership income individually, and the partnership files an information return.'},{q:'What is the distinction between dissociation and dissolution?',a:['They always mean the same thing.','Dissociation is departure of a partner; dissolution begins ending the partnership.','Dissolution means joining a partnership.','Dissociation always requires selling all assets.'],c:1,why:'The remaining partners can often continue the business after a dissociation.'},{q:'Which statement about franchises is accurate?',a:['A franchise is a fourth legal entity form discussed in this chapter.','Federal franchise regulation addresses disclosures to prospective franchisees.','A franchise eliminates the need to choose a business entity.','Franchises cannot have contractual operating rules.'],c:1,why:'The FTC regulates federal franchise disclosures; franchising is a contractual operating method, not an entity form.'}];
 let idx=0,answers={};const qb=document.getElementById('questionbox');function renderQuiz(){if(idx>=questions.length){showComplete();return}let q=questions[idx],choice=answers[idx],answered=choice!==undefined;document.getElementById('completion').classList.add('hidden');qb.classList.remove('hidden');qb.innerHTML=`<h3>${q.q}</h3><div class="options">${q.a.map((v,i)=>`<button class="option ${choice===i?(choice===q.c?'selected correct':'selected incorrect'):''}" data-answer="${i}" ${answered?'disabled':''}>${String.fromCharCode(65+i)}. ${v}</button>`).join('')}</div>${answered?`<div class="feedback ${choice===q.c?'correct':'incorrect'}"><strong>${choice===q.c?'Correct.':'Not quite.'}</strong> ${q.why}</div>`:''}`;document.getElementById('counter').textContent=`Question ${idx+1} of ${questions.length}`;document.getElementById('scorelabel').textContent=`${Object.keys(answers).length} answered`;document.getElementById('bar').style.width=`${Object.keys(answers).length/questions.length*100}%`;document.getElementById('back').disabled=idx===0;document.getElementById('next').textContent=idx===questions.length-1?'See results':'Next question';document.getElementById('next').disabled=!answered}qb.addEventListener('click',e=>{let el=e.target.closest('[data-answer]');if(!el)return;answers[idx]=+el.dataset.answer;renderQuiz()});document.getElementById('back').addEventListener('click',()=>{if(idx>0){idx--;renderQuiz()}});document.getElementById('next').addEventListener('click',()=>{if(answers[idx]===undefined)return;idx++;renderQuiz()});function showComplete(){qb.classList.add('hidden');let score=questions.filter((q,i)=>answers[i]===q.c).length;document.getElementById('counter').textContent='Complete';document.getElementById('scorelabel').textContent=`${questions.length} answered`;document.getElementById('back').disabled=true;document.getElementById('next').disabled=true;let c=document.getElementById('completion');c.classList.remove('hidden');c.innerHTML=`<div class="qcard"><p class="pill">Knowledge check complete</p><p class="finalscore">Your score: ${score} / ${questions.length} (${Math.round(score/questions.length*100)}%)</p><p>${score===questions.length?'Excellent work—all answers are correct.':'Review the sections above and try again to strengthen your understanding.'}</p><button class="btn" id="retry" type="button">Try again</button></div>`;document.getElementById('retry').addEventListener('click',()=>{idx=0;answers={};renderQuiz()})}renderQuiz();
-</script></body></html>
+</script>
+<script>
+(function () {
+    if (window.parent === window) return;
+
+    const content = document.querySelector("main.page");
+    let lastHeight = 0;
+
+    function resizeIframe() {
+        const height = Math.ceil(
+            content.getBoundingClientRect().bottom + window.scrollY
+        ) + 10;
+
+        if (height === lastHeight) return;
+        lastHeight = height;
+
+        window.parent.postMessage({
+            subject: "lti.frameResize",
+            height: height
+        }, "*");
+    }
+
+    window.addEventListener("load", resizeIframe);
+    window.addEventListener("resize", resizeIframe);
+
+    const observer = new ResizeObserver(resizeIframe);
+    observer.observe(content);
+
+    resizeIframe();
+})();
+</script>
+</body></html>

@@ -23,4 +23,36 @@ for(const question of document.querySelectorAll('[data-question]')){const choice
 const reveal=document.getElementById('revealState'),answer=document.getElementById('stateAnswer');reveal.addEventListener('click',()=>{answer.hidden=!answer.hidden;reveal.setAttribute('aria-expanded',String(!answer.hidden));reveal.textContent=answer.hidden?'Reveal a sample response':'Hide sample response';});
 document.getElementById('reset').addEventListener('click',()=>{document.querySelectorAll('[data-question]').forEach(q=>{q.querySelectorAll('.choice').forEach(b=>{b.disabled=false;b.classList.remove('correct','wrong')});const f=q.querySelector('.feedback');f.classList.remove('visible');f.textContent='';});answer.hidden=true;reveal.setAttribute('aria-expanded','false');reveal.textContent='Reveal a sample response';document.getElementById('s1').scrollIntoView({behavior:'smooth'});});
 document.getElementById('print').addEventListener('click',()=>window.print());progress();})();
-</script></body></html>
+</script>
+<script>
+(function () {
+    if (window.parent === window) return;
+
+    const content = document.querySelector("main.page");
+    let lastHeight = 0;
+
+    function resizeIframe() {
+        const height = Math.ceil(
+            content.getBoundingClientRect().bottom + window.scrollY
+        ) + 10;
+
+        if (height === lastHeight) return;
+        lastHeight = height;
+
+        window.parent.postMessage({
+            subject: "lti.frameResize",
+            height: height
+        }, "*");
+    }
+
+    window.addEventListener("load", resizeIframe);
+    window.addEventListener("resize", resizeIframe);
+
+    const observer = new ResizeObserver(resizeIframe);
+    observer.observe(content);
+
+    resizeIframe();
+})();
+</script>
+
+</body></html>

@@ -2097,6 +2097,35 @@ document
 buildTrialList();
 
 </script>
+<script>
+(function () {
+    if (window.parent === window) return;
 
+    const content = document.querySelector("main.page");
+    let lastHeight = 0;
+
+    function resizeIframe() {
+        const height = Math.ceil(
+            content.getBoundingClientRect().bottom + window.scrollY
+        ) + 10;
+
+        if (height === lastHeight) return;
+        lastHeight = height;
+
+        window.parent.postMessage({
+            subject: "lti.frameResize",
+            height: height
+        }, "*");
+    }
+
+    window.addEventListener("load", resizeIframe);
+    window.addEventListener("resize", resizeIframe);
+
+    const observer = new ResizeObserver(resizeIframe);
+    observer.observe(content);
+
+    resizeIframe();
+})();
+</script>
 </body>
 </html>

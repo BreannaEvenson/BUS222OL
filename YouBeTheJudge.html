@@ -9,7 +9,7 @@ const cases=[
 "In 1995, Pepsi launched a promotional campaign that allowed customers to collect Pepsi Points from purchasing its products and exchange them for merchandise such as T-shirts, sunglasses, and jackets. One television commercial featured a teenager arriving at school in a military fighter jet. At the bottom of the screen, the commercial advertised the jet for 7 million Pepsi Points. A college student named John Leonard discovered that Pepsi allowed customers to purchase additional points for 10 cents each. With the help of investors, he submitted an order form, 15 Pepsi Points, and a check for $700,008.50 to claim his fighter jet. Pepsi refused to fulfill the order, explaining that the commercial was intended as a joke. Leonard sued Pepsi, arguing that the company had made an offer and that he had met its requirements.",
 "The court ruled in favor of Pepsi, determining that no reasonable person would interpret the commercial as a serious offer to provide a military fighter jet. The commercial was considered an exaggerated attempt at humor and did not create an enforceable contract.","Leonard v. PepsiCo, Inc. • 210 F.3d 88 (2d Cir. 2000)"],
 ["The Bar Napkin Contract","Lucy","Zehmer",0,
-"Two men, W.O. Lucy and A.H. Zehmer, were spending an evening drinking whiskey at a restaurant owned by Zehmer. Lucy had been interested in purchasing Zehmer's farm for several years.
+`Two men, W.O. Lucy and A.H. Zehmer, were spending an evening drinking whiskey at a restaurant owned by Zehmer. Lucy had been interested in purchasing Zehmer's farm for several years.
 
 During their conversation, Lucy offered to purchase the farm for $50,000.
 
@@ -19,7 +19,7 @@ Lucy was thrilled and immediately began making arrangements to complete the purc
 
 However, Zehmer later refused to sell the farm, explaining that the entire agreement had been a joke. He argued that they had been drinking and that he never actually intended to sell his property.
 
-Lucy sued, arguing that the signed agreement constituted a legally enforceable contract.",
+Lucy sued, arguing that the signed agreement constituted a legally enforceable contract.`,
 "Lucy won. The court determined that Zehmer's outward actions would have led a reasonable person to believe he was entering into a legitimate agreement. His private intention to make a joke did not invalidate the contract. Zehmer was ordered to complete the sale.",
 "Lucy v. Zehmer • 1954"],
 ["Is a burrito a sandwich?","Panera franchisee","Shopping center",1,
@@ -59,12 +59,12 @@ function update(){let r=s.v[s.i];game.querySelectorAll('.vote button').forEach((
 function render(){
 link();window.scrollTo(0,0);
 if(s.phase==='setup')return setup();
-let [title,a,b,w,p,q,why,ask,cite]=cases[s.i],r=s.v[s.i],scores=r.map((x,j)=>({j,total:s.v.reduce((n,row,i)=>n+Number(row[j]===cases[i][3]),0)})),tag=`<small>Case 0${s.i+1} / 06</small>`;
+let [title,a,b,w,p,why,cite]=cases[s.i],r=s.v[s.i],scores=r.map((x,j)=>({j,total:s.v.reduce((n,row,i)=>n+Number(row[j]===cases[i][3]),0)})),tag=`<small>Case 0${s.i+1} / 06</small>`;
 if(s.phase==='final'){
 scores.sort((a,b)=>b.total-a.total);let top=scores.filter(x=>x.total===scores[0].total);
 game.innerHTML=`<section><article class="hero"><small>Court adjourned</small><h1>${top.length>1?'It’s a tie!':'Team '+(top[0].j+1)+' wins!'}</h1><p>${top.map(x=>'Team '+(x.j+1)).join(' · ')}<br><b>${scores[0].total} of 6 correct</b></p><p>Which ruling surprised you most? What one fact would you change to try to reverse the outcome?</p></article><aside><h2>Final standings</h2>${scores.map(x=>`<div class="row score"><b>Team ${x.j+1}</b> ${x.total} / 6</div>`).join('')}<button class="go" onclick="s.phase='setup';render()">New game</button></aside></section>`;return}
 if(s.phase==='vote'){
-game.innerHTML=`<section><article>${tag}<h1>${title}</h1><p>${p}</p><p>${q}</p><blockquote><b>Who do you think won${s.i===1?' the appeal':''}?</b></blockquote></article><aside><small>Team discussion</small><div class="row bar"><b id="clock"></b><button id="toggle" onclick="toggle()"></button><button onclick="s.end=0;s.left=s.d;tick()">Reset</button></div><h2>Team decisions</h2><div id="count" aria-live="polite"></div>${r.map((_,j)=>`<div class="vote" role="group" aria-label="Team ${j+1}"><b>Team ${j+1}</b>${[a,b].map((name,k)=>`<button onclick="pick(${j},${k})">${name}</button>`).join('')}</div>`).join('')}<button class="go" id="reveal" onclick="s.end=0;s.phase='answer';render()">Reveal ruling →</button></aside></section>`;tick();update()
+game.innerHTML=`<section><article>${tag}<h1>${title}</h1><p style="white-space:pre-line">${p}</p><blockquote><b>Who do you think won?</b></blockquote></article><aside><small>Team discussion</small><div class="row bar"><b id="clock"></b><button id="toggle" onclick="toggle()"></button><button onclick="s.end=0;s.left=s.d;tick()">Reset</button></div><h2>Team decisions</h2><div id="count" aria-live="polite"></div>${r.map((_,j)=>`<div class="vote" role="group" aria-label="Team ${j+1}"><b>Team ${j+1}</b>${[a,b].map((name,k)=>`<button onclick="pick(${j},${k})">${name}</button>`).join('')}</div>`).join('')}<button class="go" id="reveal" onclick="s.end=0;s.phase='answer';render()">Reveal ruling →</button></aside></section>`;tick();update()
 }else game.innerHTML=`<section><article>${tag} &nbsp; · &nbsp; ${title}<h1>Ruling for ${[a,b][w]}</h1><p>${why}</p><footer>${cite}</footer></article><aside><small>Points awarded</small><h2>Scoreboard</h2>${scores.map(({j,total})=>`<div class="score row"><span><b>Team ${j+1}</b><br>${[a,b][r[j]]}</span><span class="${r[j]===w?'win':''}">${r[j]===w?'✓ +1':'+0'}</span><b>${total} total</b></div>`).join('')}<button class="go" onclick="if(s.i===5){s.phase='final';render()}else{s.i++;round()}">${s.i===5?'Final standings':'Next case'} →</button></aside></section>`
 }
 render()

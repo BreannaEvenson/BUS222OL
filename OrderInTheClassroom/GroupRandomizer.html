@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Group randomizer | BUS222</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#102f40;font:17px/1.5 system-ui,sans-serif}header{background:#102f40;color:white;padding:22px 6%;display:flex;align-items:center;gap:18px}header b{color:#83e1cb;letter-spacing:.1em;border-right:1px solid #65808a;padding-right:18px}main{max-width:1350px;margin:auto;padding:4vw 6%}h1{font:normal clamp(38px,5vw,74px)/1.1 Georgia;letter-spacing:-.045em;margin:0 0 30px}form,article{background:white;border:1px solid #d3dbda;border-radius:18px;box-shadow:0 6px 24px #153c4909}form{display:grid;grid-template-columns:1.3fr 1fr;padding:clamp(18px,3vw,42px);gap:4vw}label,h2{font-size:20px;font-weight:700;margin:0}small,p{color:#496170}small{display:block;margin:4px 0 14px}textarea,input,button{font:inherit;border-radius:9px;border:1px solid #a5b7bb;padding:12px}textarea{display:block;width:100%;height:318px;resize:vertical;background:#fafcfb;color:inherit}button{background:white;color:inherit;cursor:pointer;font-weight:650;padding:10px 17px}button:hover{background:#e2f6f1}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #d88624;outline-offset:3px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.step{display:flex;margin:12px 0;gap:7px}.step button,input{font-size:22px;text-align:center;width:58px}input{width:95px;appearance:textfield}input::-webkit-inner-spin-button{appearance:none}.primary{background:#006c5e;color:white;border:0}.primary:hover{background:#005347}form .primary{width:100%;padding:15px;font-size:19px}#clear{border:none;font-size:15px;padding:5px;color:#006c5e}#count{font-size:15px;font-weight:bold}#message{font-size:15px;min-height:45px}.warn{color:#a03812}ul{list-style:none;padding:0;margin:20px 0}li{border-top:1px solid #dbe4e3;padding:10px 0}li b{display:inline-block;text-align:center;border-radius:6px;background:#dbf3ed;color:#095949;width:35px;margin-right:12px}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:20px;margin-top:28px}article{overflow:hidden;break-inside:avoid}h2{background:#123849;color:white;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}h2 span{font-size:15px;color:#9ae7d5}dl{padding:0 24px;margin:0}dl div{padding:14px 0;display:grid;grid-template-columns:36% 1fr;gap:10px}dl div+div{border-top:1px solid #dde3e2}dt{color:#06675a;font-size:15px;font-weight:700;padding-top:4px}dd{margin:0;font-size:21px;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}footer{font-size:14px;text-align:center;margin-top:20px;color:#506674}
+@media(max-width:740px){form{grid-template-columns:1fr}header{font-size:14px}main{padding:28px 4%}textarea{height:200px}dl div{display:block}dt{margin-bottom:4px}}
+@media print{button,footer{display:none}main{padding:0}h2,header,h2 span,header b{color:black}#grid{grid-template-columns:1fr 1fr}dl div{display:block}}
+</style>
+<header><b>BUS222</b> Order in the Classroom</header>
+<main><section id="setup"><h1>Group randomizer</h1>
+<form autocomplete="off"><div><div class="row"><label for="names">Class roster</label><button type="button" id="clear">Clear roster</button></div>
+<small>Paste one student’s name per line. Blank lines are ignored.</small>
+<textarea id="names" spellcheck="false" placeholder="Paste names here…" required></textarea><span id="count">0 students</span></div>
+<div><label for="num">Number of groups</label><div class="step"><button type="button" aria-label="Fewer groups" id="less">−</button><input type="number" min="1" required id="num" value="4"><button type="button" aria-label="More groups" id="more">+</button></div>
+<ul><li><b>1</b>Group leader</li><li><b>2</b>Presenters</li><li><b>+</b>Remaining students as contributors</li></ul>
+<p id="message" aria-live="polite"></p><button class="primary">Create groups &nbsp; →</button></div></form>
+<footer>Names stay in this browser tab. The page doesn’t save or upload your roster.</footer></section>
+<section hidden id="results"><h1 tabindex="-1" id="heading">Group assignments</h1><div class="row"><strong id="stats"></strong><div class="row"><button id="edit">Edit roster</button><button onclick="window.print()">Print / PDF</button><button class="primary" id="shuffle">Reshuffle</button></div></div><div id="grid"></div></section></main>
+<script>
+const $=id=>document.getElementById(id),namesBox=$('names'),num=$('num'),form=document.querySelector('form');
+function check(){
+const names=namesBox.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),n=names.length,g=Number(num.value);
+$('count').textContent=n+' student'+(n===1?'':'s');
+const duplicate=new Set(names.map(s=>s.toLowerCase())).size<n;
+const error=!Number.isInteger(g)||g<1?'Enter a whole number of groups greater than zero.':n<3*g?'You need at least '+3*g+' students for '+g+' group'+(g===1?'':'s')+'. Add names or choose fewer groups.':'';
+$('message').className=(error&&n||duplicate)?'warn':'';
+$('message').textContent=(error||Math.floor(n/g)+(n%g?'–'+Math.ceil(n/g):'')+' students per group.')+(duplicate?' Repeated names count as separate students.':'');
+return error?null:{names,g}}
+form.oninput=check;
+$('less').onclick=()=>{num.value=Math.max(1,+num.value-1);check()};
+$('more').onclick=()=>{num.value=Math.max(1,+num.value+1);check()};
+$('clear').onclick=()=>{namesBox.value='';check();namesBox.focus()};
+function draw(){
+const data=check();if(!data)return;
+const {names,g}=data;
+for(let i=names.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]]}
+$('grid').replaceChildren();
+function add(parent,tag,text=''){const node=document.createElement(tag);node.textContent=text;parent.append(node);return node}
+const groups=Array.from({length:g},()=>[]);
+names.forEach((name,i)=>groups[i%g].push(name));
+groups.forEach((members,i)=>{
+const card=add($('grid'),'article'),title=add(card,'h2','Group '+(i+1));add(title,'span',members.length+' students');
+const list=add(card,'dl');
+function role(label,people){const row=add(list,'div');add(row,'dt',label);add(row,'dd',people.join('\n'))}
+role('Group leader',members.slice(0,1));role('Presenters',members.slice(1,3));if(members.length>3)role(members.length===4?'Contributor':'Contributors',members.slice(3))
+});
+$('stats').textContent=names.length+' students · '+g+(g===1?' group':' groups');
+$('setup').hidden=true;$('results').hidden=false;$('heading').focus();window.scrollTo(0,0)}
+form.onsubmit=e=>{e.preventDefault();draw()};
+$('shuffle').onclick=draw;
+$('edit').onclick=()=>{$('results').hidden=true;$('setup').hidden=false;$('grid').replaceChildren();namesBox.focus()};
+check()
+</script></html>

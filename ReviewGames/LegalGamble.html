@@ -7,7 +7,7 @@
 <p>Use $100 bills. With four teams, give each $2,500 and keep $30,000 in the bank. Keep wagers on the table. Teams write answers privately and show them together. Never bet more than cash in hand.</p>
 <p><b>Regular</b> · Correct teams keep their stake and earn a matching payment. Collect incorrect wagers. Maximums are $300, $500 and $1,000.</p>
 <p><b>Insurance</b> · Tap a team once to protect one wager, even at the answer reveal. A protected loss costs nothing. In a takeover the bank reimburses the insured loser separately.</p>
-<p><b>Double or Nothing</b> · Hold previous winnings until teams see the next topic. Each team can bank its winnings and sit out or risk available cash including held winnings. Settle the previous round once choices are made. Use $200 increments up to $400 intermediate or $1,000 advanced. Correct earns 2.5× profit plus the stake. Collect losing stakes.</p>
+<p><b>Double or Nothing</b> · Only previous winners can play. After seeing the topic and difficulty, winners can take the regular payout and sit out or leave their first wager on the table and add the same amount. Do not pay the previous win separately for players. A correct answer returns both stakes plus 2.5× the original wager. A loss forfeits both stakes unless insured. Track any $50 remainder on paper until it reaches $100.</p>
 <p><b>Hostile Takeover</b> · Each team initiates once if all events are reached. Only the two teams play. Offers and raises have no cap beyond what both teams can match in $100 bills. Declining a raise restores the initial offer. If just one is correct, the other pays the matched amount directly. Ties keep their cash.</p>
 <p><b>Final Settlement</b> · Settle pending wagers first. Any team may go all in. Pay even money. If cash runs short record unpaid winnings on paper and count them as cash. Highest total wins, ties share the win.</p>
 <p>First three rounds are regular. Two doubles and one challenge per team are shuffled into the early rounds. A final can replace any unfinished round.</p><button onclick="rules.close()">Close</button></dialog>
@@ -40,14 +40,37 @@ function finish(){if(confirm('Go to Final Settlement now? Settle completed round
 function next(){if(r==deck.length-1){fin=true;render()}else{r++;reset()}}
 function timer(){clearInterval(interval);remaining=30;clock.textContent='30s';interval=setInterval(()=>{clock.textContent=--remaining?remaining+'s':'Time!';if(!remaining)clearInterval(interval)},1000)}
 function valid(x,max,step=100){return x>0&&x<=max&&x%step===0}
-function doubles(max){
-w=teams.map((n,i)=>+$('w'+i).value)
-if(w.some(x=>x!==0&&!valid(x,max,200)))return alert('Use $200 increments within the limit or 0 to sit out.')
-if(!w.some(Boolean)&&!confirm('Everyone is sitting out. Show the question for practice?'))return
+function previousCap(){return {Beginner:300,Intermediate:500,Advanced:1000}[deck[r-1].d]}
+function doublePage(){
+return '<aside>Only teams that won the last round can play. Decide now, before the question.</aside><p>Pay winners who sit out. For each team playing, leave the original bet aside and add an equal bet. No separate payout for the last win.</p><div class=grid>'+teams.map((n,i)=>`
+<div class=box><b>${n}</b><p><select aria-label="Decision for ${n}" style="width:100%;font-size:16px" id=pick${i} onchange="choice(${i})"><option value="">Choose status</option><option value=out>Lost · Ineligible</option><option value=bank>Won · Cash out</option><option value=play>Won · Play</option></select></p>
+<label hidden style="display:none" id=entry${i}>Last wager ($)<input type=number min=100 step=100 max=${previousCap()} id=w${i} placeholder="Enter amount" oninput="calc(${i})" disabled></label>
+<div aria-live=polite id=result${i}></div></div>`).join('')+'</div><p>Previous cap '+money(previousCap())+' · $100 increments · Record any $50 remainder on paper.</p>'+go('Lock decisions & reveal →','doubles()')+'<p id=err role=alert></p>'}
+function choice(i){
+let k=$('pick'+i).value,play=k=='play'
+$('entry'+i).style.display=play?'block':'none';$('entry'+i).hidden=!play
+$('w'+i).disabled=!play
+if(play)calc(i)
+else $('result'+i).textContent=k=='out'?'Sit out · No winnings':k=='bank'?'Pay the regular win now':''
+$('err').textContent=''
+}
+function calc(i){
+let x=+$('w'+i).value
+$('err').textContent=''
+$('result'+i).innerHTML=!valid(x,previousCap())?'Enter $100 to '+money(previousCap())+' in $100 steps.':`<p>Add <b>${money(x)}</b><br>Both bets · ${money(2*x)}<br>Profit · ${money(2.5*x)}</p><aside>Total back if correct<br>${money(4.5*x)}</aside>`
+}
+function doubles(){
+w=teams.map((n,i)=>{let k=$('pick'+i).value;return k=='play'?+$('w'+i).value:k?0:null})
+for(let i=0;i<w.length;i++){
+if(w[i]===null||$('pick'+i).value=='play'&&!valid(w[i],previousCap())){
+$('err').textContent='Check the decision or previous wager for '+lastNames[i]+'.';return}}
+if(!w.some(Boolean)){if(confirm('No teams playing. Skip this round?'))next();return}
 phase='question';render()}
+function payouts(){
+return '<h3>Pay each correct team</h3><p>If bets stayed on the table, teams keep both bets and the bank adds the profit. If you collected both bets, pay the total back instead.</p><div class=grid>'+teams.map((n,i)=>w[i]?`<div class=box><b>${n}</b><p>Both bets · ${money(2*w[i])}</p>Bank adds <b>${money(2.5*w[i])}</b><aside>Total back · ${money(4.5*w[i])}</aside></div>`:'').join('')+'</div>'}
 function render(){
 clearInterval(interval);scrollTo(0,0)
-let q=deck[r],f=q.m=='Final Settlement',d=q.m=='Double or Nothing',h=q.host,duel=h!=null,cap=q.d=='Beginner'?300:q.d=='Intermediate'?(d?400:500):1000,topic=phase=='topic',answer=phase=='answer',warning=deck[r+1]?.m=='Double or Nothing'
+let q=deck[r],f=q.m=='Final Settlement',d=q.m=='Double or Nothing',h=q.host,duel=h!=null,cap=q.d=='Beginner'?300:q.d=='Intermediate'?500:1000,topic=phase=='topic',answer=phase=='answer',warning=deck[r+1]?.m=='Double or Nothing'
 controls.innerHTML=(!fin&&!f?btn('Final Settlement','finish()','red'):'')+' '+btn('New game',"if(confirm('Reset the game and reshuffle?'))setup()")
 policies()
 if(fin){pol.innerHTML='';view.innerHTML='<div class=ey>♦ Case closed ♦</div><h1>Count your cash</h1><p>Highest total wins. Equal totals share the win.</p>'+go('Play again','setup()');return}
@@ -55,7 +78,7 @@ let meta='Ch. '+(q.i<=76?3:q.i<=149?4:5)+' · '+q.c+' · '+q.d+' · '+q.t
 let s='<div class=ey>'+(f?'Last round':'Round '+(r+1))+' &nbsp; ♦ &nbsp; '+q.m+'</div>'
 if(topic){
 s+='<h2>'+q.c+'</h2><p>'+meta.split(' · ').slice(2).join(' &nbsp; • &nbsp; ')+'</p>'
-if(d)s+='<aside>Bank your last winnings or play for 2.5× profit plus your stake.</aside><p>$200 increments · Max '+money(cap)+' · Leave blank to sit out</p><div class=grid>'+teams.map((n,i)=>'<label>'+n+'<input id=w'+i+' type=number min=0 step=200 placeholder="Sit out"></label>').join('')+'</div><p>Pay held winnings after decisions, then set wagers aside.</p>'+go('Lock wagers & reveal','doubles('+cap+')')
+if(d)s+=doublePage()
 else if(duel){
 let name=/^team\b/i.test(teams[h])?teams[h]:'Team '+teams[h]
 s+='<article>This is a hostile takeover round. <b>'+name+' is the team committing the hostile takeover.</b><p>This team should choose any team to challenge. The challenging team sets a wager amount. The team being challenged can either accept the wager or raise the wager.</p><p>If the team being challenged raises the wager, the challenging team can accept or reject the raise. Each team should put their wagers to the side. The winning team receives the reward.</p></article>'+go('Reveal question →',"phase='question';render()")}
@@ -64,12 +87,12 @@ else s+='<article style="text-align:center"><small style="color:#326355">'+(f?'N
 if(answer&&warning)s+='<aside>♦ Double or Nothing is next! Hold winnings until teams see the category and decide.</aside>'
 s+='<p>'+meta+'</p>'
 if(duel)s+='<b>Challenger · '+teams[h]+'</b>'
-if(d)s+='<div class=row>'+teams.map((n,i)=>w[i]?'<span class=box>'+n+' · '+money(w[i])+(answer?' → '+money(w[i]*3.5)+' total':'')+'</span>':'').join('')+'</div>'
+if(d&&!answer)s+='<div class=row>'+teams.map((n,i)=>w[i]?'<span class=box>'+n+' · '+money(2*w[i])+' at risk</span>':'').join('')+'</div>'
 let [stem,...choices]=q.q.split(/\n\s*(?=[A-D]\.\s)/)
 let prompt=esc(stem)+choices.map(x=>'<div class=opt>'+esc(x)+'</div>').join('')
-if(answer)s+='<article><b>Answer</b><h2>'+esc(q.a)+'</h2><p>'+esc(q.e)+'</p></article><p>'+(duel?'One correct? Loser pays winner the matched wager. Tie? No transfer.':d?'Totals include the stake. Collect losing wagers.':warning?'Collect losses. Hold winning payouts.':'Correct teams keep their stake and earn the same amount. Collect losses.')+'</p><details><summary>Review question</summary><article>'+prompt+'</article></details>'+go(f?'Finish game':warning?'Show next category →':'Next round →','next()')
+if(answer)s+='<article><b>Answer</b><h2>'+esc(q.a)+'</h2><p>'+esc(q.e)+'</p></article>'+(d?payouts():'')+'<p>'+(duel?'One correct? Loser pays winner the matched wager. Tie? No transfer.':d?'Collect both bets from incorrect teams unless insured. Track $50 remainders on paper.':warning?'Collect losses. Hold winning payouts.':'Correct teams keep their stake and earn the same amount. Collect losses.')+'</p><details><summary>Review question</summary><article>'+prompt+'</article></details>'+go(f?'Finish game':warning?'Show next category →':'Next round →','next()')
 else s+='<article>'+prompt+'</article><div class=row>'+btn('Start / reset 30s','timer()')+'<b id=clock></b>'+go('Show answer',"phase='answer';render()")+'</div>'
 }
-view.innerHTML=s;if(!duel)document.querySelectorAll('input[type=number]').forEach(x=>x.max=cap)}
+view.innerHTML=s}
 setup()
 </script></html>
